@@ -75,3 +75,92 @@ string Date::printEuropean() const {
 
     return to_string(day) + " " + months[month] + " " + to_string(year);
 }
+// --- OPERATOR OVERLOAD IMPLEMENTATIONS ---
+
+// Prefix ++
+Date& Date::operator++() {
+    day++;
+    if (day > lastDay(month, year)) {
+        day = 1;
+        month++;
+        if (month > 12) {
+            month = 1;
+            year++;
+        }
+    }
+    return *this;
+}
+
+// Postfix ++
+Date Date::operator++(int) {
+    Date temp = *this; 
+    ++(*this);         
+    return temp;       
+}
+
+// Prefix --
+Date& Date::operator--() {
+    day--;
+    if (day < 1) {
+        month--;
+        if (month < 1) {
+            month = 12;
+            year--;
+        }
+        day = lastDay(month, year);
+    }
+    return *this;
+}
+
+// Postfix --
+Date Date::operator--(int) {
+    Date temp = *this;
+    --(*this);
+    return temp;
+}
+
+// Subtraction
+int Date::operator-(const Date& other) const {
+
+    auto countTotalDays = [](int m, int d, int y, const Date& helper) -> int {
+        int total = 0;
+        // Add days for past years
+        for (int i = 1; i < y; i++) {
+            total += (helper.isLeapYear(i) ? 366 : 365);
+        }
+        // Add days for past months in current year
+        for (int i = 1; i < m; i++) {
+            total += helper.lastDay(i, y);
+        }
+        // Add days in current month
+        total += d;
+        return total;
+        };
+
+    int days1 = countTotalDays(month, day, year, *this);
+    int days2 = countTotalDays(other.month, other.day, other.year, other);
+
+    return days1 - days2;
+}
+
+// Stream Insertion (<<)
+ostream& operator<<(ostream& strm, const Date& obj) {
+    strm << obj.printLong();
+    return strm;
+}
+
+// Stream Extraction (>>)
+istream& operator>>(istream& strm, Date& obj) {
+    int m, d, y;
+    char slash; // to catch slashes if user enters 4/4/2000, or just to consume whitespace
+
+    cout << "Enter month: ";
+    strm >> m;
+    cout << "Enter day: ";
+    strm >> d;
+    cout << "Enter year: ";
+    strm >> y;
+
+    obj.setDate(m, d, y);
+    return strm;
+}

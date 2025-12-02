@@ -32,6 +32,23 @@ public:
 	string printNumeric() const; 
 	string printLong() const;  
 	string printEuropean() const;
+
+	// NEW OPERATOR OVERLOADS 
+
+	// Prefix increment/decrement
+	Date& operator++();
+	Date& operator--();
+
+	// Postfix increment/decrement
+	Date operator++(int);
+	Date operator--(int);
+
+	// Subtraction operator
+	int operator-(const Date& other) const;
+
+	// Stream operators (friend functions to access private data)
+	friend ostream& operator<<(ostream& strm, const Date& obj);
+	friend istream& operator>>(istream& strm, Date& obj);
 };
 
 
